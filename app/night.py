@@ -43,6 +43,7 @@ class Night:
         self.pending = {}
         self.results = {}  # seq -> (status, body, canon)
         self.given_up = set()
+        self.compiling = set()  # ruleset seqs currently being compiled (never given up)
         self.processed_events = {}  # seq -> event (valid, processed)
         self._timer = None
 
@@ -99,11 +100,14 @@ class Night:
 
     def _on_gap(self):
         self._timer = None
+        if self.next_seq in self.compiling:  # ruleset still compiling: it is not lost, wait again
+            self._timer = asyncio.get_running_loop().call_later(0.1, self._on_gap)
+            return
         self.give_up_until(min(self.pending) if self.pending else self.next_seq)
 
     def give_up_until(self, seq):
         """Give up every missing seq below `seq` and process what becomes ready."""
-        while self.next_seq < seq and self.next_seq not in self.pending:
+        while self.next_seq < seq and self.next_seq not in self.pending and self.next_seq not in self.compiling:
             self.given_up.add(self.next_seq)
             self.next_seq += 1
         self._drain()

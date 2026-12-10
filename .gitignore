@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 spec_bundle/
 .env
+.env.*
+bridge/node_modules/

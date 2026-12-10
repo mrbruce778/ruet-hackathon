@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from .errors import ApiError
 from .night import Night
-from .rules.compiler import compile_ruleset
+from .rules.compiler import compile_ruleset_async
 from .validation import validate_static
 
 log = logging.getLogger("nightwatch")
@@ -62,10 +62,22 @@ async def _handle(ev):
     else:
         sessions.move_to_end(sid)
     night.check_accounts(ev)
-    if typ == "SESSION_START":
-        compiled = compile_ruleset(ev["config"]["rules"])
-    elif typ == "RULES_UPDATE":
-        compiled = compile_ruleset(ev["rules"])
+    seq = ev["seq"]
+    if typ in ("SESSION_START", "RULES_UPDATE"):
+        # a copy of a ruleset event that is still compiling: wait for the first copy to be admitted
+        for _ in range(160):
+            if seq not in night.compiling:
+                break
+            await asyncio.sleep(0.05)
+        if seq not in night.results and seq not in night.pending:
+            if seq < night.next_seq or seq in night.given_up:
+                raise ApiError(409, "STALE_SEQ")
+            night.compiling.add(seq)  # reserved: the gap timer may not give this seq up while compiling
+            try:
+                rules = ev["config"]["rules"] if typ == "SESSION_START" else ev["rules"]
+                compiled = await compile_ruleset_async(rules)
+            finally:
+                night.compiling.discard(seq)
     state, value = night.admit(ev, compiled)
     if state == "done":
         return _reply(*value)

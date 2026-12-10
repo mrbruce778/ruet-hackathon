@@ -76,6 +76,48 @@ def compile_ruleset(rs):
             return Ruleset({"decision": "APPROVE", "reason": "NONE"}, []), False
 
 
+def _has_unknown(c):
+    if c[0] == "leaf":
+        return c[1].startswith("unknown.")
+    if c[0] in ("all", "any"):
+        return any(_has_unknown(x) for x in c[1])
+    return _has_unknown(c[1])
+
+
+async def compile_ruleset_async(rs):
+    """Hybrid compile: deterministic parser first; Puku (if configured) for rules it could not fully resolve
+    (or for every rule when NW_PUKU_MODE=llm_first). Returns (Ruleset, ok). Never raises."""
+    import os
+    from . import puku
+    try:
+        default = rs.get("default") or {}
+        default = {"decision": default.get("decision", "APPROVE"), "reason": default.get("reason", "NONE")}
+        enabled = [r for r in (rs.get("rules") or []) if r.get("enabled", True)]
+        regex = {}
+        for r in enabled:
+            try:
+                regex[r["id"]] = compile_text(r.get("text") or "")
+            except Exception:
+                regex[r["id"]] = None
+        llm_first = os.environ.get("NW_PUKU_MODE", "hybrid") == "llm_first"
+        need = [(r["id"], r.get("text") or "") for r in enabled
+                if llm_first or regex[r["id"]] is None or _has_unknown(regex[r["id"]]["when"])]
+        llm = await puku.compile_texts(need) if need and puku.enabled() else {}
+        rules, failed = [], False
+        for r in enabled:
+            c = llm.get(r["id"]) or regex[r["id"]]
+            if c is None:
+                failed = True
+                continue
+            rules.append(dict(c, id=r["id"], priority=r.get("priority", 0)))
+        if failed and not rules:
+            # neither compiler could read any rule of this ruleset -> official COMPILATION_FAILED
+            return Ruleset(default, [], rs.get("version")), False
+        return Ruleset(default, rules, rs.get("version")), True
+    except Exception:
+        return compile_ruleset(rs)
+
+
 @lru_cache(maxsize=4096)
 def compile_text(text):
     ctx = Ctx()
