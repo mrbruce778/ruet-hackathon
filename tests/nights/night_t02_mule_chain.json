@@ -1,0 +1,529 @@
+{
+ "night": "T-02-mule-chain",
+ "path": "main",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 2,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-301",
+       "customer_id": "C-301",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-302",
+       "customer_id": "C-302",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-303",
+       "customer_id": "C-303",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-399",
+       "customer_id": "C-399",
+       "balance": 5000
+      }
+     ],
+     "rules": {
+      "version": "MULE-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-MULE-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the number of different accounts that sent transfers to this payee in the 15 minutes before this one, including this one, is 3 or more, hold it for the analysts as mule activity and keep checking the rest."
+       },
+       {
+        "id": "R-MULE-02",
+        "priority": 5,
+        "enabled": true,
+        "text": "Decline it as mule activity and don't check any further rules when the payee has been confirmed as a fraudster by the bank's analysts."
+       },
+       {
+        "id": "R-MULE-03",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the number of different accounts that sent transfers to this payee in the 30 minutes before this one, counting this one, is at least 4, decline it as mule activity and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "SESSION_START -> ACK."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-301",
+    "amount": 10000,
+    "rail": "NPSB",
+    "device_id": "D-301",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee X-900",
+     "first_seen": null
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 90000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1
+    }
+   },
+   "why": "First sender to X-900: senders 1; no match; 90000."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "customer": {
+     "id": "C-302",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-302",
+    "amount": 10000,
+    "rail": "NPSB",
+    "device_id": "D-302",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee X-900",
+     "first_seen": null
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 90000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.senders_15m": 2,
+     "f.cp_senders_30m": 2
+    }
+   },
+   "why": "Two distinct senders; no match; 90000."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:08:00+06:00",
+    "received_at": "2026-12-10T23:08:00+06:00",
+    "customer": {
+     "id": "C-303",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-303",
+    "amount": 20000,
+    "rail": "NPSB",
+    "device_id": "D-303",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee X-900",
+     "first_seen": null
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MULE-01"
+    ],
+    "actions": [],
+    "balance_after": 80000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.senders_15m": 3,
+     "f.cp_senders_30m": 3
+    }
+   },
+   "why": "3 distinct senders -> R-MULE-01 HOLD; 100000-20000 reserved = 80000."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:09:00+06:00",
+    "received_at": "2026-12-10T23:09:00+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-301",
+    "amount": 30000,
+    "rail": "INTERNAL",
+    "device_id": "D-301",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "A-399",
+     "bank": "Byte City Bank",
+     "name": "Payee A-399",
+     "first_seen": "2026-11-01"
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 60000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1
+    }
+   },
+   "why": "INTERNAL approve: A-301 60000, A-399 credited to 35000."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00",
+    "customer": {
+     "id": "C-399",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-399",
+    "amount": 30000,
+    "rail": "NPSB",
+    "device_id": "D-399",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee X-900",
+     "first_seen": null
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MULE-01",
+     "R-MULE-03"
+    ],
+    "actions": [],
+    "balance_after": 35000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.senders_15m": 4,
+     "f.cp_senders_30m": 4
+    }
+   },
+   "why": "Two rules match; severity policy (A1) -> DECLINE; A-399 still 35000 (internal credit landed)."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 7,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:12:00+06:00",
+    "received_at": "2026-12-10T23:12:00+06:00",
+    "ref_seq": 4,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "Release hold on A-303; X-900 confirmed fraudster; ACK."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:20:00+06:00",
+    "received_at": "2026-12-10T23:20:00+06:00",
+    "customer": {
+     "id": "C-302",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-302",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-302",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee X-900",
+     "first_seen": "2026-12-10"
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MULE-02"
+    ],
+    "actions": [],
+    "balance_after": 90000,
+    "facts": {
+     "counterparty.confirmed_fraud": true,
+     "f.senders_15m": 3,
+     "f.cp_senders_30m": 4
+    }
+   },
+   "why": "confirmed_fraud true -> R-MULE-02 declines and stops; facts of later rules still reported."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 9,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:25:00+06:00",
+    "received_at": "2026-12-10T23:25:00+06:00",
+    "customer": {
+     "id": "C-303",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-303",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-303",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-771",
+     "bank": "Eastern Bank",
+     "name": "Payee X-771",
+     "first_seen": "2026-01-01"
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.senders_15m": 1,
+     "f.cp_senders_30m": 1
+    }
+   },
+   "why": "Other payee not confirmed; 99000 shows the release."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 10,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:26:00+06:00",
+    "received_at": "2026-12-10T23:26:00+06:00",
+    "ref_seq": 6,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "Verdict on a non-HOLD event: no effect; ACK."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 11,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:27:00+06:00",
+    "received_at": "2026-12-10T23:27:00+06:00",
+    "customer": {
+     "id": "C-399",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-399",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-399",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-771",
+     "bank": "Eastern Bank",
+     "name": "Payee X-771",
+     "first_seen": "2026-12-01"
+    },
+    "memo": null
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 34000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.senders_15m": 2,
+     "f.cp_senders_30m": 2
+    }
+   },
+   "why": "Senders to X-771: A-303 (23:25) + A-399 = 2; 35000-1000=34000."
+  },
+  {
+   "event": {
+    "session_id": "T02-MULE",
+    "seq": 12,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "received_at": "2026-12-10T23:40:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "SESSION_END -> ACK."
+  }
+ ]
+}

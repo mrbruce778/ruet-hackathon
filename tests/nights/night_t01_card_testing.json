@@ -1,0 +1,574 @@
+{
+ "night": "T-01-card-testing",
+ "path": "main",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-201",
+       "customer_id": "C-201",
+       "balance": 50000
+      },
+      {
+       "account_id": "A-202",
+       "customer_id": "C-202",
+       "balance": 1000
+      }
+     ],
+     "rules": {
+      "version": "CT-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-CT-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If there have been 3 or more card payments on the same card in the 5 minutes before this one, and the number of card payments of 100 Taka or less on the same card in the 10 minutes before this one is at least 2, and the amount is more than 1000 Taka, then decline it as card testing, freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-CT-02",
+        "priority": 20,
+        "enabled": true,
+        "text": "Hold it for the analysts as card testing and keep checking the rest if the card has been used for 2 or more card payments in the 5 minutes before this one."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "SESSION_START compiles -> plain ACK (RL §1.8)."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 2,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-201",
+    "amount": 50,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49950,
+    "facts": {
+     "f.card_cnt_5m": 0,
+     "f.small_card_10m": 0
+    }
+   },
+   "why": "No earlier card payments: counts 0, no rule matches, default APPROVE; 50000-50=49950."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 3,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-201",
+    "amount": 80,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49870,
+    "facts": {
+     "f.card_cnt_5m": 1,
+     "f.small_card_10m": 1
+    }
+   },
+   "why": "One earlier charge in window (cnt 1, small 1); no rule matches; 49950-80=49870."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 4,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "received_at": "2026-12-10T23:02:00+06:00",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-201",
+    "amount": 60,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-CT-02"
+    ],
+    "actions": [],
+    "balance_after": 49810,
+    "facts": {
+     "f.card_cnt_5m": 2,
+     "f.small_card_10m": 2
+    }
+   },
+   "why": "cnt 2 -> R-CT-02 HOLD; capacity available; hold reserves 60 -> 49810."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 5,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:03:00+06:00",
+    "received_at": "2026-12-10T23:03:00+06:00",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-201",
+    "amount": 5000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-CT-01"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-201"
+     }
+    ],
+    "balance_after": 49810,
+    "facts": {
+     "f.card_cnt_5m": 3,
+     "f.small_card_10m": 3
+    }
+   },
+   "why": "cnt 3, small 3, amount>1000 -> R-CT-01 DECLINE with freeze, stops; balance unchanged."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 6,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:04:00+06:00",
+    "received_at": "2026-12-10T23:04:00+06:00",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-201",
+    "amount": 40,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49810,
+    "facts": {}
+   },
+   "why": "Account frozen at seq 5 -> pipeline step 2 decline."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 7,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-201",
+    "amount": 10000,
+    "source": "Byte Corp"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 59810,
+    "facts": {}
+   },
+   "why": "Money-in always credited, even when frozen: 59810."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 8,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T23:05:30+06:00",
+    "received_at": "2026-12-10T23:05:30+06:00",
+    "ref_seq": 4,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "Verdict FRAUD on open hold seq 4 releases 60 -> A-201 available 59870; non-money event -> ACK."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 9,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:06:00+06:00",
+    "received_at": "2026-12-10T23:06:00+06:00",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-201",
+    "amount": 20,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 59870,
+    "facts": {}
+   },
+   "why": "Freeze is permanent (PS §10.5); balance 59870 proves the hold was released."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 10,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-202",
+    "amount": 30,
+    "card_id": "K-2",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 970,
+    "facts": {
+     "f.card_cnt_5m": 0,
+     "f.small_card_10m": 0
+    }
+   },
+   "why": "Different card: its own history is empty; APPROVE; 970."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 11,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:14:00+06:00",
+    "received_at": "2026-12-10T23:14:00+06:00",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-202",
+    "amount": 30,
+    "card_id": "K-2",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 940,
+    "facts": {
+     "f.card_cnt_5m": 1,
+     "f.small_card_10m": 1
+    }
+   },
+   "why": "One earlier K-2 charge (23:10) in window; no match; 940."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 12,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:15:00+06:00",
+    "received_at": "2026-12-10T23:15:00+06:00",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-202",
+    "amount": 2000,
+    "card_id": "K-2",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 940,
+    "facts": {}
+   },
+   "why": "Available 940 < 2000 -> INSUFFICIENT_FUNDS; rules not reached."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 13,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:15:30+06:00",
+    "received_at": "2026-12-10T23:15:30+06:00",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-202",
+    "amount": 500,
+    "card_id": "K-2",
+    "merchant": {
+     "id": "M-77",
+     "category": "GAMING",
+     "country": "SG"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-CT-02"
+    ],
+    "actions": [],
+    "balance_after": 440,
+    "facts": {
+     "f.card_cnt_5m": 2,
+     "f.small_card_10m": 2
+    }
+   },
+   "why": "Window boundary + declined event still counted: cnt 2 -> HOLD; 440."
+  },
+  {
+   "event": {
+    "session_id": "T01-CARD",
+    "seq": 14,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "received_at": "2026-12-10T23:30:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "SESSION_END -> ACK."
+  }
+ ]
+}

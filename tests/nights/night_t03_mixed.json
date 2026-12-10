@@ -1,0 +1,813 @@
+{
+ "night": "T-03-mixed",
+ "path": "main",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 1,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-501",
+       "customer_id": "C-501",
+       "balance": 20000
+      },
+      {
+       "account_id": "A-502",
+       "customer_id": "C-502",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "MIX-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-BIG-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is more than 10000 Taka, hold it for the analysts with no fraud reason, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "SESSION_START -> ACK."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 5000,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 95000,
+    "facts": {}
+   },
+   "why": "Below threshold; only event.* facts read -> facts {}; 95000."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 15000,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-BIG-01"
+    ],
+    "actions": [],
+    "balance_after": 80000,
+    "facts": {}
+   },
+   "why": "HOLD with reason NONE; uses the single capacity slot of hour 23; 80000."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:09+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 15000,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-BIG-01"
+    ],
+    "actions": [],
+    "balance_after": 80000,
+    "facts": {}
+   },
+   "why": "Duplicate delivery -> same response, no state change."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "received_at": "2026-12-10T23:02:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 12000,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-BIG-01"
+    ],
+    "actions": [],
+    "balance_after": 68000,
+    "facts": {}
+   },
+   "why": "Capacity exhausted -> HOLD becomes APPROVE with HOLD_CAPACITY_EXCEEDED; 68000."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:06:00+06:00",
+    "received_at": "2026-12-10T23:06:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 1000,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 67000,
+    "facts": {}
+   },
+   "why": "Seq 5 missing: answered after the 1500 ms gap timeout gives it up; 67000."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 5,
+    "type": "LOGIN",
+    "ts": "2026-12-10T23:04:00+06:00",
+    "received_at": "2026-12-10T23:04:01+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "why": "Late copy of a given-up seq -> STALE_SEQ.",
+   "delay_ms": 4500
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 7,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00",
+    "rules": {
+     "version": "MIX-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-BIG-01",
+       "priority": 10,
+       "enabled": true,
+       "text": "Hold it for the analysts with no fraud reason and keep checking the rest whenever the amount is more than 10000 Taka."
+      },
+      {
+       "id": "R-DRAIN-02",
+       "priority": 5,
+       "enabled": true,
+       "text": "If the amount is at least 90 percent of the customer's average monthly outgoing amount, decline it as a dormant reactivation, freeze the account, and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "RULES_UPDATE compiles -> ACK."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:15:00+06:00",
+    "received_at": "2026-12-10T23:15:00+06:00",
+    "customer": {
+     "id": "C-501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-501",
+    "amount": 19000,
+    "rail": "BEFTN",
+    "device_id": "D-501",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "DORMANT_REACTIVATION"
+    ],
+    "matched_rules": [
+     "R-DRAIN-02"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-501"
+     }
+    ],
+    "balance_after": 20000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 95
+    }
+   },
+   "why": "New rule: 95% of monthly avg -> DECLINE + FREEZE (was HOLD under the old ruleset)."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 9,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:16:00+06:00",
+    "received_at": "2026-12-10T23:16:00+06:00",
+    "customer": {
+     "id": "C-501",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-501",
+    "amount": 100,
+    "rail": "BEFTN",
+    "device_id": "D-501",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 20000,
+    "facts": {}
+   },
+   "why": "Frozen account -> ACCOUNT_FROZEN."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:17:00+06:00",
+    "received_at": "2026-12-10T23:17:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 70000,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 67000,
+    "facts": {}
+   },
+   "why": "70000 > 67000 available -> INSUFFICIENT_FUNDS."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 11,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:18:00+06:00",
+    "received_at": "2026-12-10T23:18:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 9000,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 58000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 4
+    }
+   },
+   "why": "pct 4, amount below 10000 -> APPROVE; 58000."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 11,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:18:00+06:00",
+    "received_at": "2026-12-10T23:18:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 9500,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   },
+   "why": "Same seq, different payload."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:19:00+06:00",
+    "received_at": "2026-12-10T23:19:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": -5,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "why": "Non-positive amount."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:19:00+06:00",
+    "received_at": "2026-12-10T23:19:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 500,
+    "rail": "SWIFT",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "why": "Unknown rail."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:19:00+06:00",
+    "received_at": "2026-12-10T23:19:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-777",
+    "amount": 500,
+    "rail": "BEFTN",
+    "device_id": "D-777",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   },
+   "why": "account_id not in config.accounts."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:19:00+06:00",
+    "received_at": "2026-12-10T23:19:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 500,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "why": "Required field geo absent."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 12,
+    "type": "WIRE_OUT",
+    "ts": "2026-12-10T23:19:00+06:00",
+    "received_at": "2026-12-10T23:19:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 500,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_TYPE"
+   },
+   "why": "Unknown type."
+  },
+  {
+   "event": {
+    "session_id": "T03-NOPE",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:19:00+06:00",
+    "received_at": "2026-12-10T23:19:00+06:00",
+    "customer": {
+     "id": "C-502",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 900,
+     "last_active_days": 1,
+     "avg_monthly_out": 200000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-502",
+    "amount": 500,
+    "rail": "BEFTN",
+    "device_id": "D-502",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Shop",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "bazar"
+   },
+   "wave": "seq",
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_SESSION"
+   },
+   "why": "No SESSION_START for that session."
+  },
+  {
+   "raw": "{not json",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   },
+   "wave": "seq",
+   "why": "Bad JSON."
+  },
+  {
+   "event": {
+    "session_id": "T03-MIX",
+    "seq": 12,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "received_at": "2026-12-10T23:30:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "why": "The invalid attempts took no turn; SESSION_END -> ACK."
+  }
+ ]
+}
